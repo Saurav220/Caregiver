@@ -1,0 +1,4 @@
+__pycache__/
+.env
+.careline.key
+careline.db

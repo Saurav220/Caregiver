@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#eef4f1" />
+    <title>Careline — Voice care, wherever you are</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/styles.css?v=8" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <button class="text-button new-conversation-top" id="newConversation" type="button">New conversation <span>↗</span></button>
+        <div class="top-actions">
+          <span class="connection-pill header-connect" id="connectionPill" role="status" aria-live="polite"><i></i> Checking connection</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="command-section" aria-labelledby="ask-heading">
+          <div class="section-heading">
+            <p class="eyebrow">Your voice assistant</p>
+            <h2 id="ask-heading">How can I help today?</h2>
+          </div>
+          <div class="voice-field-wrap">
+            <button class="mic-button" id="micButton" type="button" aria-label="Start voice request"><span class="mic-icon"></span></button>
+            <label class="sr-only" for="commandInput">Tell Careline what you need</label>
+            <input id="commandInput" type="text" placeholder="Try “Remind me to take my medicine at 8 PM”" autocomplete="off" />
+            <button class="send-button" id="sendButton" type="button">Send <span aria-hidden="true">↗</span></button>
+          </div>
+          <p class="listening-note" id="listeningNote"><span class="dot"></span> Voice requests stay private on this device until they can be safely sent.</p>
+          <div class="suggestion-row" aria-label="Suggestions">
+            <button type="button" class="suggestion">Set a reminder</button>
+            <button type="button" class="suggestion">Record symptoms</button>
+            <button type="button" class="suggestion">Refill medication</button>
+          </div>
+          <section class="assistant-response" id="assistantResponse" aria-live="polite" hidden>
+            <p class="eyebrow">Careline response</p>
+            <p id="responseText"></p>
+          </section>
+        </section>
+
+        <section class="completed-card" aria-labelledby="completedHeading">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">Your activity</p>
+              <h2 id="completedHeading">Completed</h2>
+            </div>
+            <div class="section-actions"><span class="completed-count" id="completedCount">0 done</span><button class="section-toggle" type="button" data-target="completedList" aria-expanded="true" aria-label="Collapse completed section"><span class="chevron-icon" aria-hidden="true"></span></button></div>
+          </div>
+          <div class="completed-list" id="completedList">
+            <p class="dialog-copy">Completed requests will appear here.</p>
+          </div>
+        </section>
+
+        <section class="history-card" aria-labelledby="historyHeading">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">Your Careline history</p>
+              <h2 id="historyHeading">Asked and answered</h2>
+            </div>
+            <div class="section-actions"><button class="section-toggle" type="button" data-target="historyList" aria-expanded="true" aria-label="Collapse asked and answered section"><span class="chevron-icon" aria-hidden="true"></span></button></div>
+          </div>
+          <div class="history-list" id="historyList">
+            <p class="dialog-copy">Your completed requests and Careline’s responses will appear here.</p>
+          </div>
+        </section>
+
+        <section class="lower-grid">
+          <article class="queue-card" aria-labelledby="queue-heading">
+            <div class="card-heading">
+              <div>
+                <p class="eyebrow">Saved for later</p>
+                <h2 id="queue-heading"><span id="queueCount">2</span> actions waiting</h2>
+              </div>
+              <button class="text-button" id="reviewButton" type="button">Review all <span>→</span></button>
+            </div>
+            <div class="queue-list" id="queueList">
+              <div class="queue-item" data-action="Medication refill request">
+                <span class="item-icon medicine">✚</span>
+                <div><strong>Medication refill request</strong><small>Saved today at 10:42 AM</small></div>
+                <button class="item-menu" type="button" aria-label="Options for medication refill request">•••</button>
+              </div>
+              <div class="queue-item" data-action="Symptom diary entry">
+                <span class="item-icon diary">⌁</span>
+                <div><strong>Symptom diary entry</strong><small>Saved yesterday at 8:16 PM</small></div>
+                <button class="item-menu" type="button" aria-label="Options for symptom diary entry">•••</button>
+              </div>
+            </div>
+            <p class="queue-foot" id="queueFoot"><span class="lock">⌁</span> Your saved actions are encrypted on this device.</p>
+          </article>
+
+          <aside class="reassurance-card">
+            <div class="sun-orbit" aria-hidden="true"><span></span><i>✦</i></div>
+            <p class="eyebrow">Made for the in-between</p>
+            <h2>Care doesn’t pause when your signal does.</h2>
+            <p>Even without a connection, you can save important requests and review them before they are sent.</p>
+            <button class="learn-button" id="learnButton" type="button">How it works <span>→</span></button>
+          </aside>
+        </section>
+      </main>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <dialog id="queueDialog">
+        <div class="dialog-head"><div><p class="eyebrow">Saved for later</p><h2>Pending actions</h2></div><button class="close-button" type="button" aria-label="Close">×</button></div>
+        <p class="dialog-copy">You’re always in control. Remove any request before it is sent.</p>
+        <div id="dialogQueue"></div>
+        <button class="retry-button" id="retryButton" type="button">Try sending saved actions</button>
+      </dialog>
+    </div>
+    <script src="/static/app.js?v=7"></script>
+  </body>
+</html>
