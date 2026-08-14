@@ -52,3 +52,23 @@ body { background:#f4f7f3; letter-spacing:-.01em; }
 .queue-card,.reassurance-card { padding:31px 33px; }
 .reassurance-card { background:#16453a; }
 @media(max-width:720px){.app-shell{padding:0 18px 42px}.topbar{height:68px}.command-section{padding:55px 0 42px}.section-heading h2{font-size:42px;letter-spacing:-1.8px}.voice-field-wrap{height:68px;margin-top:25px;padding:8px}.mic-button{width:50px;height:50px;flex-basis:50px}.voice-field-wrap input{padding:0 10px;font-size:13px}.completed-card,.history-card{padding:24px 21px}.lower-grid{gap:16px}.queue-card,.reassurance-card{padding:24px 21px}}
+
+/* Safety responses. Deliberately not the calm green of a normal answer: a
+   refusal or crisis pointer must not read as a routine reply. */
+.safety-response { max-width:none;margin-top:30px;padding:22px 25px;border:1px solid #e2c9a4;border-left:4px solid #c98a2e;border-radius:5px 17px 17px 5px;background:#fdf4e5;box-shadow:0 8px 22px rgba(90,64,20,.07) }
+.safety-response .eyebrow { color:#8a5a12 }
+.safety-response p:not(:last-child):not(.eyebrow) { margin:0;color:#4a3413;line-height:1.65;white-space:pre-wrap }
+.safety-response.urgent { border-color:#e6b3ab;border-left-color:var(--danger);background:#fdeeec;box-shadow:0 8px 26px rgba(122,32,22,.1) }
+.safety-response.urgent .eyebrow { color:#9c2f22 }
+.safety-response.urgent p:not(:last-child):not(.eyebrow) { color:#4a1a14 }
+.safety-foot { margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(120,90,40,.16);color:#7a6034;font:500 12px "DM Mono",monospace;white-space:normal }
+.safety-response.urgent .safety-foot { border-top-color:rgba(140,50,40,.16);color:#8e5348 }
+
+/* Actions the retry loop gave up on -- visible instead of looping silently. */
+.failed-card { margin-top:26px;padding:26px 30px;border:1px solid #e6c8c2;background:#fdf1ef;border-radius:20px;box-shadow:0 10px 30px rgba(120,50,40,.05) }
+.failed-card .eyebrow { color:#9c2f22 }
+.failed-item { display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid #f0d9d4 }
+.failed-item:first-child { border-top:0 }
+.failed-item strong { display:block;font-size:14px;color:#3d1f1a }
+.failed-item small { color:#8a5a52;font-size:12px }
+.item-icon.warn { background:#f7ddd8;color:#9c2f22 }
