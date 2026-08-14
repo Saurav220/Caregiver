@@ -3,6 +3,16 @@ let serverOnline = false;
 let cloudConfigured = false;
 let queued = [];
 let completed = [];
+let failed = [];
+
+// Wording for each safety category. Crisis and emergency are styled as urgent
+// and announced assertively; the other two are ordinary, calm refusals.
+const safetyLabels = {
+  crisis: { label: "Please reach out now", urgent: true },
+  emergency: { label: "This may need emergency care", urgent: true },
+  medical_advice: { label: "Ask a pharmacist or doctor", urgent: false },
+  sexual: { label: "Outside what Careline does", urgent: false }
+};
 let conversationId = sessionStorage.getItem("carelineConversationId") || crypto.randomUUID();
 sessionStorage.setItem("carelineConversationId", conversationId);
 
@@ -17,7 +27,17 @@ function activeMode() {
   return cloudConfigured ? "connected" : "setup";
 }
 function toast(message) { const node = $("#toast"); node.textContent = message; node.classList.add("show"); clearTimeout(toast.timer); toast.timer = setTimeout(() => node.classList.remove("show"), 4200); }
-function showResponse(response) { $("#responseText").textContent = response; $("#assistantResponse").hidden = false; $("#assistantResponse").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+function showResponse(response) { $("#safetyResponse").hidden = true; $("#responseText").textContent = response; $("#assistantResponse").hidden = false; $("#assistantResponse").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+function showSafety(response, category) {
+  const meta = safetyLabels[category] || { label: "Careline safety", urgent: false };
+  $("#assistantResponse").hidden = true;
+  const panel = $("#safetyResponse");
+  panel.className = `safety-response${meta.urgent ? " urgent" : ""}`;
+  $("#safetyLabel").textContent = meta.label;
+  $("#safetyText").textContent = response;
+  panel.hidden = false;
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
 function updateMode() {
   const mode = activeMode(); const state = modes[mode];
   const pill = $("#connectionPill"); pill.className = `connection-pill ${state.klass}`; pill.innerHTML = `<i></i> ${state.pill}`;
@@ -46,20 +66,30 @@ async function api(path, options = {}) {
   if (!response.ok) throw new Error((await response.json().catch(() => ({}))).detail || "The sync service could not complete that request.");
   return response.status === 204 ? null : response.json();
 }
+function updateFailed() {
+  $("#failedCard").hidden = !failed.length;
+  $("#failedList").innerHTML = failed.map(action => `<div class="failed-item"><span class="item-icon warn">!</span><div><strong>${escapeHtml(action.text)}</strong><small>${escapeHtml(action.lastError || "Could not be sent.")}</small></div></div>`).join("");
+}
 async function refresh() {
   try {
-    const [health, actions, done] = await Promise.all([api("/api/health"), api("/api/actions"), api("/api/actions/completed")]);
-    serverOnline = health.server === "online"; cloudConfigured = health.cloudConfigured; queued = actions.actions; completed = done.actions; updateQueue(); updateCompleted(); updateHistory();
+    const [health, actions, done, stuck] = await Promise.all([api("/api/health"), api("/api/actions"), api("/api/actions/completed"), api("/api/actions/failed")]);
+    serverOnline = health.server === "online"; cloudConfigured = health.cloudConfigured; queued = actions.actions; completed = done.actions; failed = stuck.actions;
+    updateQueue(); updateCompleted(); updateHistory(); updateFailed();
   } catch (_) { serverOnline = false; }
   updateMode();
 }
 async function submitCommand(text) {
   const clean = text.trim(); if (!clean) { toast("Say or type what you need first."); return; }
+  // Clear both panels up front. Otherwise a refusal stays on screen behind the
+  // next request, and a queued reminder appears to have been refused.
+  $("#assistantResponse").hidden = true; $("#safetyResponse").hidden = true;
   const localMode = activeMode() !== "connected";
   try {
     const data = await api("/api/actions", { method: "POST", body: JSON.stringify({ text: clean, force_queue: localMode, conversation_id: conversationId }) });
     $("#commandInput").value = "";
-    if (data.action.status === "sent") { showResponse(data.action.response || "Your request was sent."); toast("Response received."); }
+    if (data.safety) { showSafety(data.action.response, data.safety.category); toast(data.safety.urgent ? "Please read this one." : "Handled on this device."); }
+    else if (data.action.status === "sent") { showResponse(data.action.response || "Your request was sent."); toast(data.message || "Response received."); }
+    else if (data.action.status === "failed") { showResponse(data.action.response || data.message); toast("Couldn’t be sent. See “Needs your attention”."); }
     else toast("Saved locally. I’ll send it as soon as the cloud connection is ready.");
     await refresh();
   } catch (_) {
@@ -93,7 +123,12 @@ if (SpeechRecognition) {
 }
 $("#micButton").addEventListener("click", () => { if (!recognition) { toast("Voice input is not supported by this browser. Try Chrome or Edge, or type your request."); return; } if ($("#micButton").classList.contains("listening")) recognition.stop(); else recognition.start(); });
 $("#reviewButton").addEventListener("click", openDialog); $(".close-button").addEventListener("click", () => $("#queueDialog").close());
-$("#newConversation").addEventListener("click", () => { conversationId = crypto.randomUUID(); sessionStorage.setItem("carelineConversationId", conversationId); $("#assistantResponse").hidden = true; toast("Started a new conversation."); });
+$("#newConversation").addEventListener("click", () => { conversationId = crypto.randomUUID(); sessionStorage.setItem("carelineConversationId", conversationId); $("#assistantResponse").hidden = true; $("#safetyResponse").hidden = true; toast("Started a new conversation."); });
+$("#retryFailedButton").addEventListener("click", async () => {
+  if (!failed.length) return;
+  try { await Promise.all(failed.map(action => api(`/api/actions/${action.id}/retry`, { method: "POST" }))); await refresh(); toast("Tried again. Anything still failing is listed above."); }
+  catch (error) { toast(error.message); }
+});
 document.querySelectorAll(".section-toggle").forEach(toggle => toggle.addEventListener("click", () => { const target = document.getElementById(toggle.dataset.target); const expanded = toggle.getAttribute("aria-expanded") === "true"; target.hidden = expanded; toggle.setAttribute("aria-expanded", String(!expanded)); toggle.setAttribute("aria-label", `${expanded ? "Expand" : "Collapse"} ${toggle.dataset.target === "completedList" ? "completed" : "asked and answered"} section`); }));
 $("#retryButton").addEventListener("click", async () => { if (!queued.length) return; try { await Promise.all(queued.map(action => api(`/api/actions/${action.id}/retry`, { method: "POST" }))); await refresh(); $("#queueDialog").close(); toast("Saved actions were sent or kept safely for another retry."); } catch (error) { toast(error.message); } });
 $("#learnButton").addEventListener("click", () => toast("Careline encrypts pending actions in its local database, then retries them automatically every 12 seconds."));

@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/static/styles.css?v=8" />
+    <link rel="stylesheet" href="/static/styles.css?v=9" />
   </head>
   <body>
     <div class="app-shell">
@@ -41,6 +41,11 @@
             <p class="eyebrow">Careline response</p>
             <p id="responseText"></p>
           </section>
+          <section class="safety-response" id="safetyResponse" role="alert" hidden>
+            <p class="eyebrow" id="safetyLabel">Careline safety</p>
+            <p id="safetyText"></p>
+            <p class="safety-foot">Handled on this device. Not sent to the cloud, not added to the queue.</p>
+          </section>
         </section>
 
         <section class="completed-card" aria-labelledby="completedHeading">
@@ -67,6 +72,18 @@
           <div class="history-list" id="historyList">
             <p class="dialog-copy">Your completed requests and Careline’s responses will appear here.</p>
           </div>
+        </section>
+
+        <section class="failed-card" id="failedCard" aria-labelledby="failedHeading" hidden>
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">Needs your attention</p>
+              <h2 id="failedHeading">Couldn’t be sent</h2>
+            </div>
+            <button class="text-button" id="retryFailedButton" type="button">Try again <span>→</span></button>
+          </div>
+          <div class="failed-list" id="failedList"></div>
+          <p class="queue-foot"><span class="lock">⌁</span> Careline stopped retrying these so they don’t loop in the background.</p>
         </section>
 
         <section class="lower-grid">
@@ -111,6 +128,6 @@
         <button class="retry-button" id="retryButton" type="button">Try sending saved actions</button>
       </dialog>
     </div>
-    <script src="/static/app.js?v=7"></script>
+    <script src="/static/app.js?v=8"></script>
   </body>
 </html>
